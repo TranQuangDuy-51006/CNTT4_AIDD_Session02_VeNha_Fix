@@ -5,6 +5,49 @@
  * @returns {Object} số việc quá hạn theo tên người, ví dụ { Nam: 2, 'Chưa giao': 1 }
  */
 function countOverdueByAssignee(tasks, now) {
-  throw new Error('Chưa làm');
+  if (!(now instanceof Date) || Number.isNaN(now.getTime())) {
+    throw new Error("Thời điểm không hợp lệ");
+  }
+
+  const today = [
+    String(now.getFullYear()).padStart(4, "0"),
+    String(now.getMonth() + 1).padStart(2, "0"),
+    String(now.getDate()).padStart(2, "0"),
+  ].join("-");
+  const counts = {};
+
+  for (const task of tasks) {
+    if (task.done === true || typeof task.due !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(task.due)) {
+      continue;
+    }
+
+    const [year, month, day] = task.due.split("-").map(Number);
+    const dueDate = new Date(0);
+    dueDate.setUTCHours(0, 0, 0, 0);
+    dueDate.setUTCFullYear(year, month - 1, day);
+    if (
+      dueDate.getUTCFullYear() !== year ||
+      dueDate.getUTCMonth() !== month - 1 ||
+      dueDate.getUTCDate() !== day ||
+      task.due >= today
+    ) {
+      continue;
+    }
+
+    const name = typeof task.assignee === "string" ? task.assignee.trim() : "";
+    const assignee = name || "Chưa giao";
+    if (Object.prototype.hasOwnProperty.call(counts, assignee)) {
+      counts[assignee]++;
+    } else {
+      Object.defineProperty(counts, assignee, {
+        value: 1,
+        writable: true,
+        enumerable: true,
+        configurable: true,
+      });
+    }
+  }
+
+  return counts;
 }
 module.exports = { countOverdueByAssignee };
