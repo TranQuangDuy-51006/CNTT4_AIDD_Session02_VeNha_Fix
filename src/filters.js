@@ -1,12 +1,12 @@
 function todayLocal(now) {
   const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
   return `${y}-${m}-${d}`;
 }
 function overdue(tasks, now) {
   const today = todayLocal(now);
-  return tasks.filter(t => !t.done && t.due < today);
+  return tasks.filter((t) => !t.done && t.due < today);
 }
 /**
  * Phần A. Lọc danh sách việc theo trạng thái.
@@ -15,6 +15,14 @@ function overdue(tasks, now) {
  * @returns {Array} danh sách việc sau khi lọc
  */
 function filterByStatus(tasks, status) {
-  throw new Error('Chưa làm');
+  const normalizedStatus = typeof status === "string" ? status.trim().toLowerCase() : "";
+
+  if (normalizedStatus === "active") {
+    return tasks.filter((task) => task.done !== true);
+  }
+  if (normalizedStatus === "done") {
+    return tasks.filter((task) => task.done === true);
+  }
+  return tasks.slice();
 }
 module.exports = { todayLocal, overdue, filterByStatus };
